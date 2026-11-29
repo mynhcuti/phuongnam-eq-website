@@ -922,7 +922,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }, 300);
   };
 
-  document.querySelectorAll('.product-main-img').forEach(img => {
+  document.querySelectorAll('.product-main-img, [data-lightbox]').forEach(img => {
     img.style.cursor = 'zoom-in';
     img.addEventListener('click', () => {
       openLightbox(img.src, img.alt);
