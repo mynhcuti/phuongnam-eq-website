@@ -479,42 +479,42 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       }
 
-      // Homepage Customers wave (carousel-aware so off-screen slides stay visible)
-      const homeCustomerCarousel = document.querySelector('.customers-section [data-customer-carousel]');
-      if (homeCustomerCarousel) {
-        gsap.fromTo(homeCustomerCarousel,
-          { opacity: 0, y: 24 },
+      // Homepage Customers Marquee reveal
+      const homeMarquee = document.querySelector('.customers-section .pn-marquee');
+      if (homeMarquee) {
+        gsap.fromTo(homeMarquee,
+          { opacity: 0, y: 20 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.7,
+            duration: 0.75,
             ease: EASE_OUT,
-            clearProps: 'transform',
             scrollTrigger: {
-              trigger: homeCustomerCarousel,
+              trigger: homeMarquee,
               start: 'top 88%',
               once: true,
             }
           }
         );
-      } else {
-        const homeCustomerCards = gsap.utils.toArray('.customers-section .customer-logo-wrapper');
-        if (homeCustomerCards.length) {
-          gsap.set(homeCustomerCards, { opacity: 0, y: 24 });
-          ScrollTrigger.batch(homeCustomerCards, {
-            start: 'top 88%',
-            once: true,
-            onEnter: (batch) => {
-              gsap.to(batch, {
-                opacity: 1,
-                y: 0,
-                duration: 0.65,
-                stagger: 0.06,
-                ease: EASE_OUT,
-              });
-            }
-          });
-        }
+      }
+
+      // Homepage Customers wave (fallback for non-marquee grid layouts)
+      const homeCustomerCards = gsap.utils.toArray('.customers-section .customer-logo-wrapper');
+      if (homeCustomerCards.length) {
+        gsap.set(homeCustomerCards, { opacity: 0, y: 24 });
+        ScrollTrigger.batch(homeCustomerCards, {
+          start: 'top 88%',
+          once: true,
+          onEnter: (batch) => {
+            gsap.to(batch, {
+              opacity: 1,
+              y: 0,
+              duration: 0.65,
+              stagger: 0.06,
+              ease: EASE_OUT,
+            });
+          }
+        });
       }
     }
 
