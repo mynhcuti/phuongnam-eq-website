@@ -1363,9 +1363,9 @@ document.addEventListener('DOMContentLoaded', function () {
    shadcn/ui Carousel (Embla Carousel for Products Page)
    ============================================================ */
 document.addEventListener('DOMContentLoaded', function () {
-  const galleries = document.querySelectorAll('[data-shadcn-gallery]');
-  if (!galleries.length || typeof EmblaCarousel === 'undefined') return;
+  if (typeof EmblaCarousel === 'undefined') return;
 
+  const galleries = document.querySelectorAll('[data-shadcn-gallery]');
   galleries.forEach(gallery => {
     const mainRoot = gallery.querySelector('[data-slot="carousel"]');
     const mainViewport = gallery.querySelector('[data-slot="carousel-content"]');
@@ -1429,4 +1429,126 @@ document.addEventListener('DOMContentLoaded', function () {
     emblaMain.on('reInit', syncState);
     syncState();
   });
+
+  /* ============================================================
+     shadcn/ui + Embla Customer Carousel (Home & Customers Pages)
+     ============================================================ */
+  const customerCarousels = document.querySelectorAll('[data-customer-carousel]');
+  if (customerCarousels.length && typeof EmblaCarousel !== 'undefined') {
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    customerCarousels.forEach(carousel => {
+      const viewport = carousel.querySelector('[data-slot="carousel-content"]');
+      const prevBtn = carousel.querySelector('[data-slot="carousel-previous"]');
+      const nextBtn = carousel.querySelector('[data-slot="carousel-next"]');
+      const dotsWrap = carousel.querySelector('[data-slot="carousel-dots"]');
+      if (!viewport) return;
+
+      const embla = EmblaCarousel(viewport, {
+        loop: true,
+        align: 'start',
+        slidesToScroll: 1,
+        duration: 26,
+      });
+
+      // Build dot indicators synced with scroll snaps
+      let dotBtns = [];
+      const buildDots = () => {
+        if (!dotsWrap) return;
+        const snaps = embla.scrollSnapList();
+        dotsWrap.innerHTML = '';
+        dotBtns = snaps.map((_, i) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'pn-carousel-dot';
+          dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
+          dot.addEventListener('click', () => {
+            embla.scrollTo(i);
+            restartAutoplay();
+          });
+          dotsWrap.appendChild(dot);
+          return dot;
+        });
+      };
+
+      const syncDots = () => {
+        const activeIdx = embla.selectedScrollSnap();
+        dotBtns.forEach((dot, i) => {
+          const isActive = i === activeIdx;
+          dot.classList.toggle('is-active', isActive);
+          dot.setAttribute('aria-current', isActive ? 'true' : 'false');
+        });
+      };
+
+      // Smooth autoplay with pause on hover / pointer drag / focus
+      const AUTOPLAY_DELAY = 3200;
+      let autoplayTimer = null;
+      let isPaused = false;
+
+      const stopAutoplay = () => {
+        if (autoplayTimer) {
+          clearInterval(autoplayTimer);
+          autoplayTimer = null;
+        }
+      };
+
+      const startAutoplay = () => {
+        if (prefersReducedMotion || isPaused) return;
+        stopAutoplay();
+        autoplayTimer = setInterval(() => {
+          if (!document.hidden && !isPaused) {
+            embla.scrollNext();
+          }
+        }, AUTOPLAY_DELAY);
+      };
+
+      const restartAutoplay = () => {
+        stopAutoplay();
+        startAutoplay();
+      };
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+          embla.scrollPrev();
+          restartAutoplay();
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          embla.scrollNext();
+          restartAutoplay();
+        });
+      }
+
+      carousel.setAttribute('tabindex', '0');
+      carousel.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          embla.scrollPrev();
+          restartAutoplay();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          embla.scrollNext();
+          restartAutoplay();
+        }
+      });
+
+      carousel.addEventListener('mouseenter', () => { isPaused = true; stopAutoplay(); });
+      carousel.addEventListener('mouseleave', () => { isPaused = false; startAutoplay(); });
+      carousel.addEventListener('focusin', () => { isPaused = true; stopAutoplay(); });
+      carousel.addEventListener('focusout', () => { isPaused = false; startAutoplay(); });
+      embla.on('pointerDown', () => { stopAutoplay(); });
+      embla.on('pointerUp', () => { startAutoplay(); });
+
+      embla.on('select', syncDots);
+      embla.on('reInit', () => {
+        buildDots();
+        syncDots();
+      });
+
+      buildDots();
+      syncDots();
+      startAutoplay();
+    });
+  }
 });

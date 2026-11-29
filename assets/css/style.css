@@ -4912,6 +4912,118 @@ html.lenis, html.lenis body {
 }
 
 /* ============================================================
+   shadcn/ui + Embla Customer Carousel (7 Partners)
+   ============================================================ */
+.pn-customer-carousel {
+  position: relative;
+  padding: 0 52px;
+}
+
+.pn-customer-carousel .pn-carousel-viewport {
+  overflow: hidden;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 12px 4px 16px;
+  cursor: grab;
+}
+
+.pn-customer-carousel .pn-carousel-viewport:active {
+  cursor: grabbing;
+}
+
+.pn-customer-carousel .pn-carousel-track {
+  display: flex;
+  align-items: stretch;
+  margin-left: -16px;
+  touch-action: pan-y pinch-zoom;
+}
+
+.pn-customer-carousel .pn-carousel-item {
+  flex: 0 0 25%;
+  min-width: 0;
+  padding-left: 16px;
+  display: flex;
+}
+
+.pn-customer-carousel .customer-logo-wrapper,
+.pn-customer-carousel .customer-profile-card {
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.pn-customer-carousel .pn-carousel-prev {
+  left: 0;
+}
+
+.pn-customer-carousel .pn-carousel-next {
+  right: 0;
+}
+
+.pn-carousel-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.pn-carousel-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  border: none;
+  padding: 0;
+  background: rgba(10, 22, 40, 0.18);
+  cursor: pointer;
+  transition: width 0.25s cubic-bezier(0.25, 0.8, 0.25, 1),
+              background-color 0.25s ease;
+}
+
+.pn-carousel-dot:hover {
+  background: rgba(10, 22, 40, 0.42);
+}
+
+.pn-carousel-dot.is-active {
+  width: 24px;
+  background: var(--accent);
+}
+
+.pn-carousel-dot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 991.98px) {
+  .pn-customer-carousel .pn-carousel-item {
+    flex: 0 0 33.3333%;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .pn-customer-carousel {
+    padding: 0 44px;
+  }
+  .pn-customer-carousel .pn-carousel-item {
+    flex: 0 0 50%;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .pn-customer-carousel {
+    padding: 0;
+  }
+  .pn-customer-carousel .pn-carousel-item {
+    flex: 0 0 78%;
+  }
+  .pn-customer-carousel .pn-carousel-btn {
+    display: none;
+  }
+}
+
+/* ============================================================
    GSAP MOTION DESIGN SYSTEM ENHANCEMENTS
    ============================================================ */
 /* Prevent clipping of stacked Vietnamese diacritics (Ớ, Ế, Ẫ, Ộ) inside SplitText masks */
