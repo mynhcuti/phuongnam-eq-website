@@ -479,26 +479,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       }
 
-      // Homepage Customers Marquee reveal
-      const homeMarquee = document.querySelector('.customers-section .pn-marquee');
-      if (homeMarquee) {
-        gsap.fromTo(homeMarquee,
-          { opacity: 0, y: 20 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.75,
-            ease: EASE_OUT,
-            scrollTrigger: {
-              trigger: homeMarquee,
-              start: 'top 88%',
-              once: true,
-            }
-          }
-        );
-      }
-
-      // Homepage Customers wave (fallback for non-marquee grid layouts)
+      // Homepage Customers wave
       const homeCustomerCards = gsap.utils.toArray('.customers-section .customer-logo-wrapper');
       if (homeCustomerCards.length) {
         gsap.set(homeCustomerCards, { opacity: 0, y: 24 });
