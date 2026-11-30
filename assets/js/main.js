@@ -97,10 +97,23 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // ── Active nav link
-  const page = window.location.pathname.split('/').pop() || 'index.html';
+  // ── Clean URL normalization & Active nav link
+  if (/\/index\.html$/i.test(window.location.pathname)) {
+    const cleanDir = window.location.pathname.replace(/index\.html$/i, '');
+    window.history.replaceState(null, '', cleanDir + window.location.search + window.location.hash);
+  }
+  const normalizeRoute = (p) => {
+    if (!p) return '/';
+    let clean = p.split('?')[0].split('#')[0].replace(/\/index\.html$/i, '/').replace(/\.html$/i, '/');
+    if (!clean.startsWith('/')) clean = '/' + clean;
+    if (clean.length > 1 && !clean.endsWith('/')) clean += '/';
+    return clean;
+  };
+  const currentRoute = normalizeRoute(window.location.pathname);
   document.querySelectorAll('.nav-link').forEach(link => {
-    if ((link.getAttribute('href') || '') === page) link.classList.add('active');
+    const rawHref = link.getAttribute('href') || '';
+    if (!rawHref || rawHref.startsWith('#') || /^https?:\/\//i.test(rawHref)) return;
+    link.classList.toggle('active', normalizeRoute(rawHref) === currentRoute);
   });
 
   // ── Scroll reveal fallback (only runs when GSAP is not loaded; GSAP ScrollTrigger.batch handles .fade-in-up otherwise)
@@ -278,7 +291,7 @@ document.addEventListener('DOMContentLoaded', function () {
       pickTab(0);
     }
 
-    // Auto-fill product from URL query parameter (e.g. contact.html?product=Universal%20Shafts)
+    // Auto-fill product from URL query parameter (e.g. /contact/?product=Universal%20Shafts)
     const urlParams = new URLSearchParams(window.location.search);
     const productParam = urlParams.get('product');
     if (productParam) {
@@ -652,7 +665,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const sub = slideEl.dataset.sub || '';
       const eyebrow = slideEl.dataset.eyebrow || '';
       const desc = slideEl.dataset.desc || '';
-      const href = slideEl.dataset.href || 'products.html';
+      const href = slideEl.dataset.href || '/products/';
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       if (ctaEl) ctaEl.setAttribute('href', href);
