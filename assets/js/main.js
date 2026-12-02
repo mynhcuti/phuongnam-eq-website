@@ -170,8 +170,8 @@ document.addEventListener('DOMContentLoaded', function () {
   const form = document.getElementById('contactForm');
   const u295Root = document.getElementById('u295Contact');
   if (form) {
-    // Set form action dynamically to avoid exposing personal email in HTML source
-    form.setAttribute('action', 'https://formsubmit.co/ajax/' + atob('bmd1eWVucXVhbmdtaW5oZ2F5bGdidDI2MDhAZ21haWwuY29t'));
+    // Set form action dynamically to avoid exposing company email in HTML source (phuongnameq@gmail.com)
+    form.setAttribute('action', 'https://formsubmit.co/ajax/' + atob('cGh1b25nbmFtZXFAZ21haWwuY29t'));
 
     // Lucian #295 adaptive tabs, chips, file upload & character ring
     let curTab = 0;
@@ -396,8 +396,15 @@ document.addEventListener('DOMContentLoaded', function () {
       btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Sending...';
       btn.disabled = true;
 
-      // Prepare data
+      // Prepare data & strip empty 0-byte file part / unused fields so MIME structure stays clean
       const formData = new FormData(this);
+      const attachedFile = formData.get('attachment');
+      if (attachedFile instanceof File && attachedFile.size === 0) {
+        formData.delete('attachment');
+      }
+      ['request_detail', 'website', 'company'].forEach(key => {
+        if (!String(formData.get(key) || '').trim()) formData.delete(key);
+      });
 
       fetch(this.getAttribute('action'), {
         method: 'POST',
