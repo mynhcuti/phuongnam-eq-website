@@ -5107,6 +5107,11 @@ html.lenis, html.lenis body {
   }
 }
 
+/* Hide inactive language toggle until full i18n dictionary is enabled */
+.lang-switcher {
+  display: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .onsite-photo-frame:hover .onsite-service-img,
   .onsite-step-item:hover {
